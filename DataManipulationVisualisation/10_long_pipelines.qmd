@@ -226,7 +226,7 @@ We already worked with group_by, especially for mutate and summarise functions. 
 
 Imagine a situation where I want to calculate the mean species richness in each forest type. First, I will use n_distinct to calculate species richness in each plot, and then I will calculate the mean for the forest type. This involves two different grouping variables.
 
-In the first example, I would use explicit **ungroup ()** after the first grouping to
+In the first example, I would use explicit **ungroup ()** after the first grouping to remove the groups.
 
 ```{r}
 spe %>% 
@@ -374,7 +374,7 @@ rodents
   
 ```
 
-Another option is to save the subset and read it anytime we need it, which is a good practice. Next time, you will just import the adjusted data and skip the long pipeline in the beginning.
+Another option is to save the subset and read it anytime we need it, which is a good practice. Next time, you will just import the adjusted data "rodents" and skip the long pipeline in the beginning.
 
 ```{r}
 #| eval: false
@@ -386,9 +386,20 @@ rats %>%
   
 ```
 
+Or even like this
+
+```{r}
+#| eval: false
+read_csv("https://raw.githubusercontent.com/weecology/portal-teachingdb/master/combined.csv") %>% 
+  filter(taxa=="Rodent" & year >= 1980) %>%
+  filter(!species== "sp.") %>% 
+  unite("species_name", genus,species, na.rm = T) %>% 
+  write_excel_csv("data/rats/rodents.csv")
+```
+
 ## 10.5 Practise reading the pipelines
 
-We use the forest dataset and calculate the relative share of alien species in the forest types. Alien species are those that have an origin category either as "arch"= archaeophytes, i.e. plants introduced in the deep history or "neo" = neophytes, i.e. plants introduced after the discovery of America and the subsequent start of globalisation. Other species are native (consider NAs as native as well). Train a bit and read step by step what we do below:
+We will use the forest dataset and calculate the relative share of alien species in the forest types. Alien species are those that have an origin category either as "arch"= archaeophytes, i.e. plants introduced in the deep history or "neo" = neophytes, i.e. plants introduced after the discovery of America and the subsequent start of globalisation. Other species are native (consider NAs as native as well). Train a bit and read step by step what we do below:
 
 ```{r}
 spe %>% 
