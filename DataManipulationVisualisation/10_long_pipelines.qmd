@@ -403,13 +403,13 @@ We will use the forest dataset and calculate the relative share of alien species
 
 ```{r}
 spe %>% 
-  left_join(env %>% select(plotID, forest_type_name)) %>% 
   left_join(status) %>% 
-  distinct(forest_type_name, plotID, species, origin) %>% 
+  distinct(plotID, species, origin) %>% 
   mutate(alien = origin %in% c("arch", "neo")) %>% 
   summarise(species_richness = n_distinct(species),
     alien_richness = sum(alien),
-    .by = c(forest_type_name, plotID)) %>% 
+    .by =plotID) %>% 
+  left_join(env %>% select(plotID, forest_type_name)) %>% 
   summarise(alien_perc = mean(alien_richness / species_richness) * 100,
     .by = forest_type_name) %>% 
   arrange(desc(alien_perc))
@@ -438,19 +438,17 @@ Describe step by step what is done below.
 
 ```{r}
 spe %>% 
-  left_join(env %>% select(plotID, forest_type_name)) %>% 
   left_join(status) %>% 
-  distinct(forest_type_name, plotID, species, origin) %>% 
+  distinct(plotID, species, origin) %>% 
   mutate(alien = origin %in% c("arch", "neo")) %>% 
   summarise(
     species_richness = n_distinct(species),
     aliens = sum(alien),
-    .by = c(forest_type_name, plotID)
-  ) %>% 
+    .by = plotID) %>%
+  left_join(env %>% select(plotID, forest_type_name)) %>% 
   summarise(
     alien_perc = mean(aliens / species_richness) * 100,
-    .by = forest_type_name
-  ) %>% 
+    .by = forest_type_name) %>% 
   ggplot(aes(x = reorder(forest_type_name, alien_perc),
              y = alien_perc)) +
   geom_col(fill = "darkorange4") +
@@ -510,7 +508,7 @@ Now we will use a function from the remotes library and install `traitdata`
 
 ```{r}
 #| eval: false
-remotes::install_github("RS-eco/traitdata", build_vignettes = TRUE, force = TRUE)
+remotes::install_github("RS-eco/traitdata",force = TRUE)
 ```
 
 Still, you need to load the library into your console.
