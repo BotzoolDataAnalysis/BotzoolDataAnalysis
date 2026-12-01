@@ -649,7 +649,7 @@ lm(lifeExp~year, data = by_country$data[[1]])
 
 13. Write a for loop that takes a numeric vector of numbers 1-10, adds 1 to each element and then prints it. Modify the for loop so that the result is stored in a vector.
 
-14. Write a for loop that takes penguin species names and for each element prints for example: `Species: Adelie`.
+14. Write a for loop that takes penguin species names and for each element prints for example: `Species: Adelie` (use function `str_c()` to join two character strings).
 
 15. Use a function from the `purrr` package to calculate the logaritm of each value in the following list: `test_list <- list(0, 1, 4, 8, 10)`. Save the output first as a list and second as a numeric vector. Compare the differences.
 
@@ -657,7 +657,7 @@ lm(lifeExp~year, data = by_country$data[[1]])
 
 17. Use the function from exercise 12 and create plots of the distribution of defense power for all Pokémon types using functions from the `purrr` package.
 
-18. In this exercise, we will use data of the 10 most common frog species recorded within the Australian [FrogID initiative](https://www.frogid.net.au/explore). The original data comes from the [TidyTuesdays repository](https://github.com/rfordatascience/tidytuesday/blob/main/data/2025/2025-09-02/readme.md), but we modified it slightly for this exercise and stored it in the `frogs` folder of our [repository](https://github.com/BotzoolDataAnalysis/BotzoolDataAnalysis.github.io/tree/main/DataManipulationVisualisation/data). The data are stored in multiple csv files, one for each species. Load all these files using a single pipeline and save to your environment as a single tibble. Store the species names in a column in the final tibble.
+18. In this exercise, we will use data of the 10 most common frog species recorded within the Australian [FrogID initiative](https://www.frogid.net.au/explore). The original data comes from the [TidyTuesdays repository](https://github.com/rfordatascience/tidytuesday/blob/main/data/2025/2025-09-02/readme.md), but we modified it slightly for this exercise and stored it in the `frogs` folder of our [repository](https://github.com/BotzoolDataAnalysis/BotzoolDataAnalysis.github.io/tree/main/DataManipulationVisualisation/data). The data are stored in multiple csv files, one for each species. Load all these files using a single pipeline and save to your environment as a single tibble. Store the species names in a column in the final tibble (function `str_remove()` will help you with the modification of species names).
 
 19. \* Create a bar plot showing which frog species are most often recorded (to order the species from the most to the least common, use a function from the `forcats()` package). Add colour distinction of records from different territories (column `stateProvince`).
 
