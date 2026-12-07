@@ -6,6 +6,8 @@ author: Irena Axmanová
 
 This tutorial aims to repeat what we have learned so far. We will step by step show you how to import data from a database into R, prepare it for further analysis, and provide some basic summaries of the data, as well as plot answer to our questions. At the end of this chapter, you will find the final exercises that we would like you to complete and hand in. The script will then be considered your final project for this course.
 
+The example database is vegetation, but the structure and logic behind can be generalised to any database. If you are interested in more details about the vegetation databases visit our webpage <https://czechveg.github.io/>
+
 ## 11.1 Example of database format data / Turboveg
 
 Turboveg for Windows is a program designed for storing, selecting, and exporting vegetation plot data (relevés). The information is divided among several files that are matched by either species ID or releve ID. Within the Turboveg interface, you do not see this structure directly; however, you can find it by looking in the `Turbowin` folder, subfolder `Data`, and a particular database (see example below).
@@ -25,7 +27,7 @@ library(janitor)
 
 ## 11.3 Import env file = headers
 
-One option is to manually check the exported database by opening the file called tvhabita.dbf in Excel and saving it as a `tvhabita.xlsx` or `tvhabita.csv` (UTF-8 encoded) file in your `data` folder. Although it involves one additional step outside R, it remains relatively straightforward and saves you trouble with different formats in Turboveg and R (encoding issues). Another option is to open the dbf files directly, for example, with the `foreign` package.
+One option is to manually check the exported database by opening the file called tvhabita.dbf in Excel and saving it as a `tvhabita.xlsx` or `tvhabita.csv` (UTF-8 encoded) file in your `data` folder. Although it involves one additional step outside R, it remains relatively straightforward and saves you trouble with different formats in Turboveg and R (encoding issues). Another option is to open the dbf files directly, for example, with the `foreign` package (see more details [here](https://czechveg.github.io/)).
 
 You can then import the file as csv file.
 
@@ -257,7 +259,7 @@ tvabund %>%
   left_join(nomenclature %>% 
               select(species_nr, turboveg = turboveg_czechia_slovakia, 
                      species = expert_system)) %>%
-  filter(releve_nr %in% c(132, 183182) & species == "Galium palustre agg.")
+  filter(releve_nr %in% c(132) & species == "Galium palustre agg.")
   
 ```
 
@@ -311,7 +313,7 @@ spe %>%
 
 The percentage cover is estimated visually relative to the total area. In the field, it is estimated independently of other plants, because we know that the plants overlap within vertical space. If we use the normal `sum()` function, we can easily get the total cover per plot above 100%. Although we can separate the information into vegetation layers, it remains a relatively coarse division, especially in grasslands, where the main diversity is concentrated in just one, often very dense, layer.
 
-Therefore, we will use the approach suggested by H.S. Fischer in the paper *On combination of species from different vegetation layers* (AVS 2014), where he suggested summing up covers considering overlap among species, so that the overall maximum value is 100 and all the values are adjusted relative to this threshold. We will prepare a function called `combine_cover()`.
+Therefore, we will use the approach suggested by H.S. Fischer in the paper *On combination of species from different vegetation layers* (AVS 2015), where he suggested summing up covers considering overlap among species, so that the overall maximum value is 100 and all the values are adjusted relative to this threshold. We will prepare a function called `combine_cover()`.
 
 ```{r}
 combine_cover <- function(x){
@@ -396,14 +398,14 @@ We will first read the data again, to be sure we know what we are working with. 
 
 ### 11.6.1 `env` dataset
 
-First, we want to add some more variables that were measured separately. Additionally, this file is already filtered to a subset that we want to use.
+First, we want to add some more variables that were measured separately.
 
 ```{r}
 env_extra <- read_csv("data/turboveg_to_R/axmanova_forest_env_extra.csv") %>%
   clean_names()
 ```
 
-For the env dataset, we want to import the previously saved clean version, but we will filter it directly to the same subset as above. We can do it with semi_join. However, we decided to merge the two datasets at this point, retaining only the matching rows while preserving all the desired information.
+For the env dataset, we want to import the previously saved clean version, but we decided to merge the two datasets at this point, retaining only the desired information from the extra file. In the same step we create variable combing the code and name of the forest type.
 
 ```{r}
 env <- read_csv("data/turboveg_to_R/env.csv") %>% 
@@ -418,8 +420,7 @@ env <- read_csv("data/turboveg_to_R/env.csv") %>%
 We want to work with the **`spe` dataset** and retain information about layers, as we aim to focus on the herb layer.
 
 ```{r}
-spe <- read_csv ("data/turboveg_to_R/spe_merged_covers.csv") %>% 
-  semi_join(env)
+spe <- read_csv ("data/turboveg_to_R/spe_merged_covers.csv") 
 ```
 
 ### 11.6.3 traits

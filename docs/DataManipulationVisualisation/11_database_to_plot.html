@@ -393,6 +393,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>This tutorial aims to repeat what we have learned so far. We will step by step show you how to import data from a database into R, prepare it for further analysis, and provide some basic summaries of the data, as well as plot answer to our questions. At the end of this chapter, you will find the final exercises that we would like you to complete and hand in. The script will then be considered your final project for this course.</p>
+<p>The example database is vegetation, but the structure and logic behind can be generalised to any database. If you are interested in more details about the vegetation databases visit our webpage <a href="https://czechveg.github.io/" class="uri">https://czechveg.github.io/</a></p>
 <section id="example-of-database-format-data-turboveg" class="level2">
 <h2 class="anchored" data-anchor-id="example-of-database-format-data-turboveg">11.1 Example of database format data / Turboveg</h2>
 <p>Turboveg for Windows is a program designed for storing, selecting, and exporting vegetation plot data (relevés). The information is divided among several files that are matched by either species ID or releve ID. Within the Turboveg interface, you do not see this structure directly; however, you can find it by looking in the <code>Turbowin</code> folder, subfolder <code>Data</code>, and a particular database (see example below).</p>
@@ -409,7 +410,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="import-env-file-headers" class="level2">
 <h2 class="anchored" data-anchor-id="import-env-file-headers">11.3 Import env file = headers</h2>
-<p>One option is to manually check the exported database by opening the file called tvhabita.dbf in Excel and saving it as a <code>tvhabita.xlsx</code> or <code>tvhabita.csv</code> (UTF-8 encoded) file in your <code>data</code> folder. Although it involves one additional step outside R, it remains relatively straightforward and saves you trouble with different formats in Turboveg and R (encoding issues). Another option is to open the dbf files directly, for example, with the <code>foreign</code> package.</p>
+<p>One option is to manually check the exported database by opening the file called tvhabita.dbf in Excel and saving it as a <code>tvhabita.xlsx</code> or <code>tvhabita.csv</code> (UTF-8 encoded) file in your <code>data</code> folder. Although it involves one additional step outside R, it remains relatively straightforward and saves you trouble with different formats in Turboveg and R (encoding issues). Another option is to open the dbf files directly, for example, with the <code>foreign</code> package (see more details <a href="https://czechveg.github.io/">here</a>).</p>
 <p>You can then import the file as csv file.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>env <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/turboveg_to_R/tvhabita.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -844,7 +845,7 @@ Joining with `by = join_by(cover_code, coverscale)`</code></pre>
 <span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(nomenclature <span class="sc">%&gt;%</span> </span>
 <span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>              <span class="fu">select</span>(species_nr, <span class="at">turboveg =</span> turboveg_czechia_slovakia, </span>
 <span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>                     <span class="at">species =</span> expert_system)) <span class="sc">%&gt;%</span></span>
-<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(releve_nr <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">132</span>, <span class="dv">183182</span>) <span class="sc">&amp;</span> species <span class="sc">==</span> <span class="st">"Galium palustre agg."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(releve_nr <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">132</span>) <span class="sc">&amp;</span> species <span class="sc">==</span> <span class="st">"Galium palustre agg."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Joining with `by = join_by(species_nr)`</code></pre>
 </div>
@@ -957,7 +958,7 @@ Joining with `by = join_by(releve_nr, species)`</code></pre>
 </div>
 </div>
 <p>The percentage cover is estimated visually relative to the total area. In the field, it is estimated independently of other plants, because we know that the plants overlap within vertical space. If we use the normal <code>sum()</code> function, we can easily get the total cover per plot above 100%. Although we can separate the information into vegetation layers, it remains a relatively coarse division, especially in grasslands, where the main diversity is concentrated in just one, often very dense, layer.</p>
-<p>Therefore, we will use the approach suggested by H.S. Fischer in the paper <em>On combination of species from different vegetation layers</em> (AVS 2014), where he suggested summing up covers considering overlap among species, so that the overall maximum value is 100 and all the values are adjusted relative to this threshold. We will prepare a function called <code>combine_cover()</code>.</p>
+<p>Therefore, we will use the approach suggested by H.S. Fischer in the paper <em>On combination of species from different vegetation layers</em> (AVS 2015), where he suggested summing up covers considering overlap among species, so that the overall maximum value is 100 and all the values are adjusted relative to this threshold. We will prepare a function called <code>combine_cover()</code>.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>combine_cover <span class="ot">&lt;-</span> <span class="cf">function</span>(x){</span>
 <span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (<span class="fu">length</span>(x)<span class="sc">&gt;</span><span class="dv">1</span>){</span>
@@ -1075,7 +1076,7 @@ Joining with `by = join_by(releve_nr, species)`</code></pre>
 <p>We will first read the data again, to be sure we know what we are working with. At this point, we can actually clean the environment, remove everything.</p>
 <section id="env-dataset" class="level3">
 <h3 class="anchored" data-anchor-id="env-dataset">11.6.1 <code>env</code> dataset</h3>
-<p>First, we want to add some more variables that were measured separately. Additionally, this file is already filtered to a subset that we want to use.</p>
+<p>First, we want to add some more variables that were measured separately.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a>env_extra <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/turboveg_to_R/axmanova_forest_env_extra.csv"</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1090,7 +1091,7 @@ dbl (21): Releve_nr, ForestType, Herbs, Juveniles, CoverE1, Biomass, Soil_de...
 ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
 </div>
 </div>
-<p>For the env dataset, we want to import the previously saved clean version, but we will filter it directly to the same subset as above. We can do it with semi_join. However, we decided to merge the two datasets at this point, retaining only the matching rows while preserving all the desired information.</p>
+<p>For the env dataset, we want to import the previously saved clean version, but we decided to merge the two datasets at this point, retaining only the desired information from the extra file. In the same step we create variable combing the code and name of the forest type.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a>env <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/turboveg_to_R/env.csv"</span>) <span class="sc">%&gt;%</span> </span>
 <span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(env_extra <span class="sc">%&gt;%</span> </span>
@@ -1115,8 +1116,7 @@ Joining with `by = join_by(releve_nr)`</code></pre>
 <h3 class="anchored" data-anchor-id="spe-dataset">11.6.2 <code>spe</code> dataset</h3>
 <p>We want to work with the <strong><code>spe</code> dataset</strong> and retain information about layers, as we aim to focus on the herb layer.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a>spe <span class="ot">&lt;-</span> <span class="fu">read_csv</span> (<span class="st">"data/turboveg_to_R/spe_merged_covers.csv"</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(env)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a>spe <span class="ot">&lt;-</span> <span class="fu">read_csv</span> (<span class="st">"data/turboveg_to_R/spe_merged_covers.csv"</span>) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Rows: 2277 Columns: 4
 ── Column specification ────────────────────────────────────────────────────────
@@ -1125,8 +1125,7 @@ chr (1): species
 dbl (3): releve_nr, layer, cover_perc
 
 ℹ Use `spec()` to retrieve the full column specification for this data.
-ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
-Joining with `by = join_by(releve_nr)`</code></pre>
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
 </div>
 </div>
 </section>
